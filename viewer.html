@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cable canopy 3D viewer</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#f3f1ec;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#1e1d1a}
+  canvas{display:block}
+  .hud{position:absolute;left:14px;right:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none}
+  .hud.top{top:14px}.hud.bottom{bottom:14px}
+  .panel{background:rgba(255,255,255,.92);border:1px solid #dfdcd4;border-radius:10px;padding:8px 12px;pointer-events:auto;font-size:.82rem}
+  .btn{border:1px solid #dfdcd4;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;font-size:.8rem}
+  .btn.on{background:#24221e;color:#fff;border-color:#24221e}
+  a{color:inherit}
+  body.sheet .hud{display:none}
+  #sheet{display:none;position:absolute;inset:0;pointer-events:none}
+  body.sheet #sheet{display:block}
+  .div{position:absolute;top:0;bottom:0;left:50%;width:2px;background:rgba(150,144,134,.4)}
+  .lab{position:absolute;top:22px;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#4d4a43;background:rgba(255,255,255,.7);padding:4px 8px;border-radius:6px}
+  .ttl{position:absolute;left:28px;bottom:22px;background:rgba(255,255,255,.92);border:1px solid #d9d5cb;border-radius:10px;padding:10px 16px}
+  .ttl h2{margin:0 0 2px;font-size:19px}.ttl p{margin:0;font-size:12.5px;color:#55514a}
+  .spec{position:absolute;right:28px;bottom:22px;background:rgba(255,255,255,.92);border:1px solid #d9d5cb;border-radius:10px;padding:9px 14px;font-size:12.5px;line-height:1.5;text-align:right}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div class="hud top">
+  <div class="panel"><a href="index.html">&larr; Gallery</a> &nbsp; <b id="t"></b></div>
+  <div class="panel" id="tabs"></div>
+</div>
+<div class="hud bottom">
+  <div class="panel"><button class="btn" id="open">Open / close clamshell</button>
+  <input type="range" id="sl" min="0" max="100" value="0" style="vertical-align:middle">
+  <button class="btn on" id="vIn">In situ</button><button class="btn" id="vCad">Open view</button></div>
+  <div class="panel">Drag = orbit &middot; wheel = zoom &middot; STL files in /models</div>
+</div>
+<div id="sheet">
+  <div class="div"></div>
+  <div class="lab" style="left:24px" id="l1"></div>
+  <div class="lab" style="left:calc(50% + 24px)">02 &middot; Hinged clamshell &middot; interior</div>
+  <div class="ttl"><h2 id="st"></h2><p id="ss"></p></div>
+  <div class="spec" id="sp"></div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {STLLoader} from 'three/addons/loaders/STLLoader.js';
+import * as BGU from 'three/addons/utils/BufferGeometryUtils.js';
+
+const q = new URLSearchParams(location.search);
+const sheetKey = q.get('sheet');
+const sheet = !!sheetKey;
+if (sheet) document.body.classList.add('sheet');
+const manifest = await (await fetch('models/manifest.json')).json();
+let key = sheetKey || q.get('model') || Object.keys(manifest)[0];
+
+const M = {
+  pla: new THREE.MeshStandardMaterial({color:0xf0ece3, roughness:.62, metalness:0.0, side:THREE.DoubleSide}),
+  plaFlat: new THREE.MeshStandardMaterial({color:0xece7db, roughness:.6, metalness:0, flatShading:true, side:THREE.DoubleSide}),
+  plaster: new THREE.MeshStandardMaterial({color:0xf6f3ec, emissive:0x4a463f, roughness:.95}),
+  wall: new THREE.MeshStandardMaterial({color:0xe3dfd5, emissive:0x2c2a26, roughness:.95}),
+  stucco: new THREE.MeshStandardMaterial({color:0xf4f1ea, roughness:.9}),
+  steel: new THREE.MeshStandardMaterial({color:0xb6bcc4, roughness:.25, metalness:.9}),
+  cord: new THREE.MeshStandardMaterial({color:0x1d1d1f, roughness:.85, metalness:.05}),
+  wago: new THREE.MeshStandardMaterial({color:0xa5adb5, roughness:.3, metalness:.1}),
+  orange: new THREE.MeshStandardMaterial({color:0xf26a1b, roughness:.4}),
+};
+
+const loader = new STLLoader();
+const cache = {};
+function load(file) {
+  return cache[file] ??= new Promise(res => loader.load('models/'+file, g => res(g)));
+}
+function smooth(geo, crease) {
+  let g = BGU.mergeVertices(geo, 1e-3);
+  g.deleteAttribute('normal');
+  g = BGU.toCreasedNormals(g, crease);
+  return g;
+}
+
+function ceilingScene(withCeiling=true) {
+  const g = new THREE.Group();
+  if (!withCeiling) return g;
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(400,400), M.plaster);
+  ceil.rotation.x = Math.PI/2; ceil.position.y = .02; ceil.receiveShadow = true; g.add(ceil);
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(400,260), M.wall);
+  wall.position.set(0,-130,-110); g.add(wall);
+  for (const [h,d,y,z] of [[5,4.5,-2.5,-107.7],[2.4,7,-1.2,-106.5],[9,2,-8,-108.8]]) {
+    const c = new THREE.Mesh(new THREE.BoxGeometry(400,h,d), M.stucco); c.position.set(0,y,z); g.add(c);
+  }
+  // stucco rosette
+  const ros = new THREE.Group();
+  [[21,.8,-.4],[19,.4,-.6],[12.4,.55,-.5],[8.8,.4,-.4],[24,.3,-.25]].forEach(([r,t,y])=>{
+    const m = new THREE.Mesh(new THREE.TorusGeometry(r,t,12,90), M.stucco); m.rotation.x=Math.PI/2; m.position.y=y; ros.add(m);
+  });
+  for (let i=0;i<28;i++){
+    const a=i/28*Math.PI*2;
+    const leaf=new THREE.Mesh(new THREE.SphereGeometry(1.4,10,8), M.stucco);
+    leaf.scale.set(.72,.26,2.7); leaf.position.set(Math.cos(a)*15.7,-.35,Math.sin(a)*15.7); leaf.rotation.y=-a+Math.PI/2; ros.add(leaf);
+    const b=new THREE.Mesh(new THREE.SphereGeometry(.42,8,8), M.stucco);
+    b.position.set(Math.cos(a+Math.PI/28)*10.4,-.4,Math.sin(a+Math.PI/28)*10.4); ros.add(b);
+  }
+  g.add(ros);
+  return g;
+}
+
+function reneeLamp(H) {
+  const g = new THREE.Group();
+  const top = -H-15;
+  const cord = new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,14,10), M.cord);
+  cord.position.set(0,-H-7,0); g.add(cord);
+  const cloudMat = new THREE.MeshStandardMaterial({color:0xfaf6ee, emissive:0xffdcaa, emissiveIntensity:.5, roughness:.55, side:THREE.DoubleSide, transparent:true, opacity:.93});
+  for (let L=0; L<8; L++) {
+    const f = L/7, baseR = 12+Math.sin(f*Math.PI)*8.2, y0 = top-1.5-f*14;
+    const nT=120,nR=10,pos=[],idx=[];
+    for (let ir=0; ir<=nR; ir++){const rf=ir/nR;
+      for (let it=0; it<=nT; it++){const th=it/nT*Math.PI*2;
+        const w=Math.sin(th*5+L*1.2)*1.7+Math.cos(th*9-L*.8)*.8;
+        const r=(.3+.7*rf)*(baseR+w*rf);
+        const yy=Math.sin(th*6+L*1.4)*1.5*rf+Math.cos(th*11+L)*.5*rf*rf-(1-rf)*1.6;
+        pos.push(Math.cos(th)*r,y0+yy,Math.sin(th)*r);
+      }}
+    for (let ir=0;ir<nR;ir++) for (let it=0;it<nT;it++){const a=ir*(nT+1)+it,b=a+nT+1;idx.push(a,b,b+1,a,b+1,a+1);}
+    const ge=new THREE.BufferGeometry(); ge.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); ge.setIndex(idx); ge.computeVertexNormals();
+    g.add(new THREE.Mesh(ge, cloudMat));
+  }
+  const pl = new THREE.PointLight(0xffdcb0, 900, 120, 1.6); pl.position.set(0,top-9,0); g.add(pl);
+  return g;
+}
+
+function hardware(H, rmax) {
+  const g = new THREE.Group();
+  const plate=new THREE.Mesh(new THREE.CylinderGeometry(1.4,1.4,.3,24),M.steel); plate.position.y=-.2; g.add(plate);
+  const rod=new THREE.Mesh(new THREE.CylinderGeometry(.26,.26,H*.3,14),M.steel); rod.position.y=-H*.15-.2; g.add(rod);
+  const hook=new THREE.Mesh(new THREE.TorusGeometry(1.0,.22,12,28,Math.PI*1.5),M.steel);
+  hook.position.set(0,-H*.3-1.0,0); hook.rotation.z=Math.PI*.25; g.add(hook);
+  const pts=[]; const cy=-H*.55, rx=Math.min(3.6,rmax*.55), ry=Math.min(6.2,H*.2);
+  for(let i=0;i<=200;i++){const t=i/200,a=t*Math.PI*2*3.2;
+    pts.push(new THREE.Vector3(Math.cos(a)*(rx+(t-.5)*.5),cy+Math.sin(a)*(ry+(t-.5)*.5),(t-.5)*1.6));}
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),240,.32,10,false),M.cord));
+  const drop=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,H*.55,10),M.cord); drop.position.set(0,-H*.78,0); g.add(drop);
+  for (const [x,y,z,ry2] of [[2.0,cy-3,.8,-.4],[1.5,cy+3.2,1.0,-.2]]){
+    const w=new THREE.Group();
+    w.add(new THREE.Mesh(new THREE.BoxGeometry(1.9,1.3,.9),M.wago));
+    for(let i=-1;i<=1;i++){const l=new THREE.Mesh(new THREE.BoxGeometry(.45,.8,.4),M.orange); l.position.set(i*.55,.2,.5); w.add(l);}
+    w.position.set(x,y,z); w.rotation.y=ry2; g.add(w);
+  }
+  return g;
+}
+
+async function buildCanopy(k) {
+  const info = manifest[k];
+  const [L,R] = await Promise.all([load(k+'_left.stl'), load(k+'_right.stl')]);
+  const flat = false;
+  const mat = M.pla;
+  const lm = new THREE.Mesh(smooth(L, info.crease), mat);
+  const rm = new THREE.Mesh(smooth(R, info.crease), mat);
+  lm.castShadow=rm.castShadow=true; lm.receiveShadow=rm.receiveShadow=true;
+  const hz = info.hinge_z;
+  const lp = new THREE.Group(), rp = new THREE.Group();
+  lp.position.set(0,0,hz); rp.position.set(0,0,hz);
+  lm.position.z = -hz; rm.position.z = -hz;
+  lp.add(lm); rp.add(rm);
+  if (info.kong) {
+    const K = await load(k+'_kong.stl');
+    const km = new THREE.Mesh(K.clone(), M.plaFlat); km.geometry.computeVertexNormals();
+    km.castShadow = true; km.position.z = -hz; rp.add(km);
+  }
+  const root = new THREE.Group(); root.add(lp, rp);
+  const setOpen = f => { lp.rotation.y = -f*1.2; rp.rotation.y = f*1.2; };
+  return {root, setOpen, info};
+}
+
+function lights(scene, shadows=true) {
+  scene.add(new THREE.HemisphereLight(0xfffdf8, 0xb9b0a1, 1.0));
+  const k = new THREE.DirectionalLight(0xfff6e8, 2.2); k.position.set(46,8,60);
+  k.castShadow = shadows; k.shadow.mapSize.set(2048,2048);
+  Object.assign(k.shadow.camera,{left:-60,right:60,top:30,bottom:-90}); k.shadow.bias=-.0004;
+  scene.add(k);
+  const f = new THREE.DirectionalLight(0xdfe7f3, .7); f.position.set(-50,-10,40); scene.add(f);
+  const r = new THREE.DirectionalLight(0xffffff, .5); r.position.set(0,-30,-50); scene.add(r);
+}
+
+const renderer = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+document.body.prepend(renderer.domElement);
+
+function frame(cam, cy, vis, aspect, azim=0.16) {
+  const d = vis/(2*Math.tan(THREE.MathUtils.degToRad(cam.fov/2))) / Math.min(1, aspect*1.0);
+  cam.position.set(Math.sin(azim)*d, cy+2, Math.cos(azim)*d);
+  cam.lookAt(0, cy, 0);
+}
+
+if (sheet) {
+  const info = manifest[key];
+  document.getElementById('l1').textContent = '01 · In situ · Altbau stucco' + (info.lamp ? ' · Renée 40 cm cloud' : '');
+  document.getElementById('st').textContent = info.title;
+  document.getElementById('ss').textContent = info.height + ' cm tall · hinged clamshell · snap-fit click';
+  document.getElementById('sp').innerHTML = `<b>Height</b> ${info.height} cm<br><b>Outer</b> ${info.outer}<br><b>Clear inside</b> ${info.inner} · wall 3 mm`;
+  const H = info.height;
+
+  const sA = new THREE.Scene(); sA.background = new THREE.Color(0xe9e5dc); lights(sA);
+  sA.add(ceilingScene());
+  const a = await buildCanopy(key); a.setOpen(0); sA.add(a.root);
+  if (info.lamp) sA.add(reneeLamp(H));
+  const sB = new THREE.Scene(); sB.background = new THREE.Color(0xf6f4ef); lights(sB, false);
+  const b = await buildCanopy(key); b.setOpen(.78); sB.add(b.root); sB.add(hardware(H, 6));
+
+  const halfW = innerWidth/2, fh = innerHeight, asp = halfW/fh;
+  const camA = new THREE.PerspectiveCamera(32, asp, .5, 800);
+  const bottomA = info.lamp ? -(H+34) : -(H+6);
+  frame(camA, (bottomA)/2+2, (-bottomA)+22, asp);
+  const camB = new THREE.PerspectiveCamera(32, asp, .5, 800);
+  frame(camB, -H/2, H+14, asp, 0.0);
+
+  renderer.setScissorTest(true);
+  renderer.setViewport(0,0,halfW,fh); renderer.setScissor(0,0,halfW,fh); renderer.render(sA, camA);
+  renderer.setViewport(halfW,0,halfW,fh); renderer.setScissor(halfW,0,halfW,fh); renderer.render(sB, camB);
+  window.__READY = true;
+} else {
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0xe9e5dc); lights(scene);
+  const ceil = ceilingScene(); scene.add(ceil);
+  const hw = {};
+  const cam = new THREE.PerspectiveCamera(34, innerWidth/innerHeight, .5, 900);
+  const ctl = new OrbitControls(cam, renderer.domElement); ctl.enableDamping = true;
+  let cur = null, lamp = null, hwg = null, target = 0, open = 0, mode = 'in';
+  const sl = document.getElementById('sl');
+  async function show(k) {
+    key = k; if (cur) scene.remove(cur.root); if (lamp) scene.remove(lamp); if (hwg) scene.remove(hwg);
+    cur = await buildCanopy(k); scene.add(cur.root);
+    const info = cur.info; document.getElementById('t').textContent = info.title;
+    lamp = info.lamp ? reneeLamp(info.height) : null; if (lamp) scene.add(lamp);
+    hwg = hardware(info.height, 6); scene.add(hwg);
+    document.querySelectorAll('#tabs .btn').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+    setMode(mode);
+  }
+  function setMode(m) {
+    mode = m; const H = manifest[key].height;
+    document.getElementById('vIn').classList.toggle('on', m==='in'); document.getElementById('vCad').classList.toggle('on', m==='cad');
+    hwg.visible = m === 'cad'; ceil.visible = m === 'in'; if (lamp) lamp.visible = m === 'in';
+    target = m === 'cad' ? .78 : 0; sl.value = target*100;
+    const cy = m==='in' ? -(H+ (lamp?34:6))/2+2 : -H/2;
+    frame(cam, cy, m==='in' ? H+(lamp?34:6)+22 : H+14, innerWidth/innerHeight);
+    ctl.target.set(0, cy, 0); ctl.update();
+  }
+  for (const k of Object.keys(manifest)) {
+    const b = document.createElement('button'); b.className='btn'; b.dataset.k=k; b.textContent=manifest[k].title; b.onclick=()=>show(k);
+    document.getElementById('tabs').append(b);
+  }
+  document.getElementById('open').onclick = () => { target = target > .3 ? 0 : .78; sl.value = target*100; };
+  sl.oninput = () => target = sl.value/100;
+  document.getElementById('vIn').onclick = () => setMode('in');
+  document.getElementById('vCad').onclick = () => setMode('cad');
+  addEventListener('resize', () => { cam.aspect = innerWidth/innerHeight; cam.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+  await show(key);
+  (function loop(){ requestAnimationFrame(loop); open += (target-open)*.12; cur.setOpen(open); ctl.update(); renderer.render(scene, cam); })();
+}
+</script>
+</body>
+</html>

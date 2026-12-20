@@ -1,0 +1,59 @@
+{
+ "kong_tower": {
+  "name": "kong_tower",
+  "title": "King Kong Art Deco Tower",
+  "height": 35.0,
+  "crease": 0.5,
+  "lamp": false,
+  "outer": "13 cm",
+  "inner": "~11.8 cm",
+  "hinge_z": -6.8,
+  "tris": 63188,
+  "kong": true
+ },
+ "fernsehturm_kong": {
+  "name": "fernsehturm_kong",
+  "title": "King Kong x Berlin Fernsehturm",
+  "height": 35.0,
+  "crease": 0.45,
+  "lamp": false,
+  "outer": "13.2 cm sphere",
+  "inner": "~12.4 cm sphere",
+  "hinge_z": -7.0,
+  "tris": 50772,
+  "kong": true
+ },
+ "reeded_capsule": {
+  "name": "reeded_capsule",
+  "title": "Micro-Reeded Capsule",
+  "height": 30.0,
+  "crease": 0.6,
+  "lamp": true,
+  "outer": "12 cm",
+  "inner": "11.4 cm",
+  "hinge_z": -6.0,
+  "tris": 176260
+ },
+ "single_fold": {
+  "name": "single_fold",
+  "title": "Single-Fold Column",
+  "height": 30.0,
+  "crease": 0.7,
+  "lamp": true,
+  "outer": "12 cm",
+  "inner": "11.4 cm",
+  "hinge_z": -6.0,
+  "tris": 76052
+ },
+ "ring_stack": {
+  "name": "ring_stack",
+  "title": "Chamfered Ring Stack",
+  "height": 30.0,
+  "crease": 0.35,
+  "lamp": true,
+  "outer": "12 cm",
+  "inner": "11.4 cm",
+  "hinge_z": -6.0,
+  "tris": 61004
+ }
+}

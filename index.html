@@ -1,115 +1,36 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D-Print Light Box — Shortlist</title>
-  <style>
-    :root {
-      --bg: #f5f4f0;
-      --card: #ffffff;
-      --text: #1f1f1f;
-      --muted: #555555;
-      --border: #e6e3dc;
-      --accent: #24221e;
-    }
-    * { box-sizing: border-box; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 2.25rem 1.25rem 4rem;
-    }
-    header { margin-bottom: 2rem; }
-    h1 { font-size: 1.9rem; margin: 0 0 0.45rem; letter-spacing: -0.02em; }
-    .subtitle { color: var(--muted); margin: 0; font-size: 1rem; line-height: 1.55; }
-    .section-label {
-      font-size: 0.84rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #6b6760;
-      margin: 2.2rem 0 1rem;
-      padding-bottom: 0.4rem;
-      border-bottom: 1px solid var(--border);
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      box-shadow: 0 2px 14px rgba(0, 0, 0, 0.05);
-      padding: 1.5rem;
-      margin-bottom: 1.75rem;
-    }
-    .card-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-      margin-bottom: 0.5rem;
-    }
-    .card h2 { margin: 0; font-size: 1.28rem; }
-    .badge {
-      background: var(--accent);
-      color: #fff;
-      font-size: 0.78rem;
-      font-weight: 600;
-      padding: 0.24rem 0.68rem;
-      border-radius: 999px;
-    }
-    .badge.soft { background: #eae7df; color: #333; }
-    .card p { color: var(--muted); margin: 0 0 1rem; line-height: 1.55; }
-    .card img {
-      width: 100%;
-      height: auto;
-      border-radius: 10px;
-      display: block;
-      border: 1px solid #eee;
-    }
-  </style>
-</head>
-<body>
-  <header>
-    <h1>Berlin Altbau Pendant Cable Box — Current Shortlist</h1>
-    <p class="subtitle">Cleaned up to keep only your current favorites while we queue the next photorealistic renders (taller King Kong Art Deco Tower, taller linear-shaft Berlin TV Tower, and 3 new discrete modern designs for the Renée 40 cm cloud light).</p>
-  </header>
-
-  <div class="section-label">Current Favorites</div>
-
-  <section class="card">
-    <div class="card-header">
-      <h2>1. King Kong Art Deco Spire v2 (Base for Taller Revision)</h2>
-      <span class="badge">Next: stretch taller (~34–35 cm)</span>
-    </div>
-    <p>Wide ~11 cm internal cavity with 3 mm walls, vertical hinge knuckles, and snap-fit click latches. Next revision keeps this exact sculpted look, just taller.</p>
-    <a href="concepts/concept_2v2_king_kong_wide.jpg" target="_blank" rel="noopener">
-      <img src="concepts/concept_2v2_king_kong_wide.jpg" alt="King Kong Art Deco Spire v2" />
-    </a>
-  </section>
-
-  <section class="card">
-    <div class="card-header">
-      <h2>2. Brancusi Stacked Pebble Totem</h2>
-      <span class="badge soft">28 cm × ~12.5 cm · Keeper</span>
-    </div>
-    <p>Softly asymmetric matte travertine-white stacked stones with a generous rounded interior for ceiling rod, WAGO connectors, and coiled cable.</p>
-    <a href="concepts/concept_5_brancusi_pebbles.jpg" target="_blank" rel="noopener">
-      <img src="concepts/concept_5_brancusi_pebbles.jpg" alt="Brancusi Stacked Pebble Totem" />
-    </a>
-  </section>
-
-  <section class="card">
-    <div class="card-header">
-      <h2>3. King Kong × Berlin Fernsehturm (Draft — Needs Linear Shaft &amp; More Height)</h2>
-      <span class="badge">Next: taller + straight linear-taper shaft</span>
-    </div>
-    <p>Current draft has a curved/flared base and is too short — next revision replaces the curved base with a true straight, linearly tapering Fernsehturm concrete shaft and taller overall proportions.</p>
-    <a href="concepts/concept_9_king_kong_fernsehturm.jpg" target="_blank" rel="noopener">
-      <img src="concepts/concept_9_king_kong_fernsehturm.jpg" alt="King Kong Berlin Fernsehturm Draft" />
-    </a>
-  </section>
-</body>
-</html>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D-Print Light Box</title><style>
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f5f4f0;color:#1f1f1f;max-width:1120px;margin:0 auto;padding:2.2rem 1.2rem 4rem}
+h1{font-size:1.9rem;margin:0 0 .4rem}.sub{color:#555;line-height:1.55;margin:0 0 1rem}
+.lab{font-size:.84rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#6b6760;margin:2.4rem 0 1rem;padding-bottom:.4rem;border-bottom:1px solid #e6e3dc}
+.card{background:#fff;border:1px solid #e6e3dc;border-radius:14px;box-shadow:0 2px 14px rgba(0,0,0,.05);padding:1.4rem;margin-bottom:1.6rem}
+.hd{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem;align-items:center}.card h2{margin:0;font-size:1.25rem}
+.b{background:#eae7df;font-size:.78rem;font-weight:600;padding:.24rem .68rem;border-radius:999px}
+.card p{color:#555;line-height:1.55;margin:.5rem 0 1rem}.card img{width:100%;border-radius:10px;border:1px solid #eee;display:block}
+.act{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.9rem}.btn{background:#24221e;color:#fff;text-decoration:none;font-size:.86rem;font-weight:600;padding:.5rem .95rem;border-radius:9px}
+.btn.o{background:#fff;color:#1f1f1f;border:1px solid #d5d1c7}
+</style></head><body>
+<h1>Berlin Altbau pendant cable box</h1>
+<p class="sub">Round 4. The new designs are real parametric 3D models (STL, printable halves) rendered in 3D on an Altbau stucco ceiling, with the Renée 40 cm cloud where relevant. Open the interactive viewer to spin them and open the clamshell.</p>
+<div class="act"><a class="btn" href="viewer.html?model=kong_tower">Open interactive 3D viewer &rarr;</a></div>
+<div class="lab">New 3D models — taller King Kong editions</div>
+<section class="card"><div class="hd"><h2>King Kong Art Deco Tower — taller (35 cm)</h2><span class="b">35 cm × 13 cm · ~11.8 cm inside</span></div><p>Rebuilt from the v2 design: stepped Art Deco setbacks, fluted pilasters, low-poly King Kong, now 7 cm taller. Real 3D model, STL below.</p>
+<a href="renders/kong_tower.png"><img src="renders/kong_tower.png" alt="King Kong Art Deco Tower — taller (35 cm)"></a>
+<div class="act"><a class="btn" href="viewer.html?model=kong_tower">Spin in 3D</a><a class="btn o" href="models/kong_tower_left.stl">STL left</a><a class="btn o" href="models/kong_tower_right.stl">STL right</a><a class="btn o" href="models/kong_tower_kong.stl">STL Kong</a></div></section>
+<section class="card"><div class="hd"><h2>King Kong × Berlin Fernsehturm — taller (35 cm)</h2><span class="b">35 cm · 13.2 cm sphere · ~12.4 cm inside</span></div><p>Straight, linearly tapering shaft (no curved flare), faceted observation sphere in the lower third, thin antenna spire.</p>
+<a href="renders/fernsehturm_kong.png"><img src="renders/fernsehturm_kong.png" alt="King Kong × Berlin Fernsehturm — taller (35 cm)"></a>
+<div class="act"><a class="btn" href="viewer.html?model=fernsehturm_kong">Spin in 3D</a><a class="btn o" href="models/fernsehturm_kong_left.stl">STL left</a><a class="btn o" href="models/fernsehturm_kong_right.stl">STL right</a><a class="btn o" href="models/fernsehturm_kong_kong.stl">STL Kong</a></div></section>
+<div class="lab">New 3D models — discreet &amp; modern, with the Renée cloud lamp</div>
+<section class="card"><div class="hd"><h2>Micro-Reeded Capsule</h2><span class="b">30 cm × Ø 12 cm</span></div><p>Discreet slender cylinder with hairline vertical reeds. Disappears against white stucco; pairs with the Renée cloud.</p>
+<a href="renders/reeded_capsule.png"><img src="renders/reeded_capsule.png" alt="Micro-Reeded Capsule"></a>
+<div class="act"><a class="btn" href="viewer.html?model=reeded_capsule">Spin in 3D</a><a class="btn o" href="models/reeded_capsule_left.stl">STL left</a><a class="btn o" href="models/reeded_capsule_right.stl">STL right</a></div></section>
+<section class="card"><div class="hd"><h2>Single-Fold Column</h2><span class="b">30 cm × Ø 12 cm</span></div><p>Smooth modern column with one soft diagonal crease that catches the light.</p>
+<a href="renders/single_fold.png"><img src="renders/single_fold.png" alt="Single-Fold Column"></a>
+<div class="act"><a class="btn" href="viewer.html?model=single_fold">Spin in 3D</a><a class="btn o" href="models/single_fold_left.stl">STL left</a><a class="btn o" href="models/single_fold_right.stl">STL right</a></div></section>
+<section class="card"><div class="hd"><h2>Chamfered Ring Stack</h2><span class="b">30 cm × Ø 12 cm</span></div><p>Softly bevelled discs separated by thin shadow gaps; gently tapering. A crisper cousin of the pebbles.</p>
+<a href="renders/ring_stack.png"><img src="renders/ring_stack.png" alt="Chamfered Ring Stack"></a>
+<div class="act"><a class="btn" href="viewer.html?model=ring_stack">Spin in 3D</a><a class="btn o" href="models/ring_stack_left.stl">STL left</a><a class="btn o" href="models/ring_stack_right.stl">STL right</a></div></section>
+<div class="lab">Kept from earlier rounds (photo-style renders)</div>
+<section class="card"><div class="hd"><h2>King Kong Art Deco Spire v2 (28 cm reference)</h2><span class="b">base of the taller version</span></div><img src="concepts/concept_2v2_king_kong_wide.jpg" alt="Kong v2"></section>
+<section class="card"><div class="hd"><h2>Brancusi Stacked Pebble Totem</h2><span class="b">28 cm × ~12.5 cm</span></div><img src="concepts/concept_5_brancusi_pebbles.jpg" alt="Pebbles"></section>
+</body></html>
