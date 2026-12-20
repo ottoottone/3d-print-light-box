@@ -1,23 +1,13 @@
 # 3D-Print Light Box (Berlin Altbau Cable Canopy)
 
-3D-printable vertical ceiling cable-hider concepts designed for a Berlin Altbau stucco ceiling and the [Renée 40 cm Tyvek Cloud Pendant Light](https://www.fplam.com/de/products/renee-pendant-light-dia-40-60-80cm-1?variant=12883).
+**Live shortlist:** https://ottoottone.github.io/3d-print-light-box/
 
-- **Live gallery:** https://ottoottone.github.io/3d-print-light-box/
-- **Interactive 3D Showroom:** https://ottoottone.github.io/3d-print-light-box/studio3d.html
+## Current Shortlist
+1. **King Kong Art Deco Spire v2** (`concepts/concept_2v2_king_kong_wide.jpg`) — keeper, next revision will be taller (~34–35 cm)
+2. **Brancusi Stacked Pebble Totem** (`concepts/concept_5_brancusi_pebbles.jpg`) — keeper
+3. **King Kong × Berlin Fernsehturm** (`concepts/concept_9_king_kong_fernsehturm.jpg`) — draft; next revision will be taller with a straight, linearly tapering shaft (no curve)
 
-## Round 3 — New Concepts
-
-### 1. King Kong on the Berlin Fernsehturm (`33 cm × ~13 cm` sphere)
-![King Kong on Berlin Fernsehturm](concepts/concept_9_king_kong_fernsehturm.jpg)
-
-### 2. King Kong Art Deco Tower v3 — Taller & Spacious (`33 cm × ~13 cm`, `~11 cm` interior)
-![King Kong Art Deco Tower v3](concepts/concept_2v3_king_kong_tall.png)
-
-### 3. Renée Match A — Halo Shadow-Reveal Monolith (`30 cm × Ø 12.0 cm`)
-![Renée Match A — Halo Shadow-Reveal Monolith](concepts/concept_10_renee_halo_monolith.png)
-
-### 4. Renée Match B — Strata Cloud-Echo Vessel (`30 cm × Ø 12.8 cm`)
-![Renée Match B — Strata Cloud-Echo Vessel](concepts/concept_11_renee_strata_cloud.png)
-
-### 5. Renée Match C — Liquid Raindrop Plumb-Bob (`31 cm × Ø 12.6 cm`)
-![Renée Match C — Liquid Raindrop Plumb-Bob](concepts/concept_12_renee_raindrop.png)
+## Queued Next Renders (once image-generator quota resets)
+- Taller King Kong Art Deco Tower (based directly on v2)
+- Taller King Kong × Berlin Fernsehturm with straight linear-taper shaft
+- 3 new discrete, elegant modern designs paired with the Renée 40 cm cloud light on Berlin Altbau stucco
