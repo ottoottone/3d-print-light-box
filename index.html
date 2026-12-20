@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D-Print Light Box — Berlin Altbau Cable Canopy Concepts</title>
+  <style>
+    :root {
+      --bg: #f5f4f0;
+      --card: #ffffff;
+      --text: #1f1f1f;
+      --muted: #555555;
+      --border: #e6e3dc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 2.25rem 1.25rem 4rem;
+    }
+    header {
+      margin-bottom: 2rem;
+    }
+    h1 {
+      font-size: 1.9rem;
+      margin: 0 0 0.4rem;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      color: var(--muted);
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+    .specs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+    .pill {
+      background: #eae7df;
+      color: #333;
+      font-size: 0.85rem;
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 2px 14px rgba(0, 0, 0, 0.05);
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .card h2 {
+      margin: 0 0 0.4rem;
+      font-size: 1.3rem;
+    }
+    .card p {
+      color: var(--muted);
+      margin: 0 0 1rem;
+      line-height: 1.55;
+    }
+    .card img {
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      display: block;
+      border: 1px solid #eee;
+    }
+    .meta {
+      margin-top: 0.85rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Berlin Altbau Pendant Cable Box — 3D Concepts</h1>
+    <p class="subtitle">Three 3D-printable vertical ceiling canopies designed to hide an Altbau metal ceiling rod, WAGO connectors, and excess lamp cable — opening on one side with a click-fit closure.</p>
+    <div class="specs">
+      <span class="pill">Height: 27–28 cm</span>
+      <span class="pill">Diameter / Width: ~10 cm</span>
+      <span class="pill">Top &amp; bottom cable slots</span>
+      <span class="pill">Hinged clamshell + snap-fit click</span>
+      <span class="pill">Install without unwiring</span>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2>1. Diving Origami Paper Plane (27 cm &times; ~10 cm)</h2>
+    <p>Crisp geometric paper plane diving straight down along the pendant cord. The vertical clamshell split hides right along the natural center origami fold.</p>
+    <a href="concepts/concept_1_paper_plane.jpg" target="_blank" rel="noopener">
+      <img src="concepts/concept_1_paper_plane.jpg" alt="Diving Origami Paper Plane 3D Concept" />
+    </a>
+    <div class="meta">Printability: Very easy support-free FDM print; each half lies nearly flat on the bed.</div>
+  </section>
+
+  <section class="card">
+    <h2>2. Low-Poly King Kong on an Art Deco Spire (27 cm &times; ~10 cm)</h2>
+    <p>Inverted stepped Art Deco skyscraper hanging from the ceiling, with the pendant cord exiting the bottom spire like a lightning rod and a faceted low-poly King Kong clinging to the side.</p>
+    <a href="concepts/concept_2_king_kong_spire.jpg" target="_blank" rel="noopener">
+      <img src="concepts/concept_2_king_kong_spire.jpg" alt="Low-Poly King Kong on Art Deco Spire 3D Concept" />
+    </a>
+    <div class="meta">Printability: Largest continuous interior volume; King Kong uses minimal tree supports or prints as a snap-on piece.</div>
+  </section>
+
+  <section class="card">
+    <h2>3. Upside-Down Berlin Fernsehturm (28 cm &times; 10 cm sphere)</h2>
+    <p>Faceted miniature Berlin TV Tower hanging upside down from the ceiling. The upper hollow shaft hides the Altbau metal rod while the 10 cm sphere forms a dedicated chamber for coiled cable and WAGO connectors.</p>
+    <a href="concepts/concept_3_berlin_fernsehturm.jpg" target="_blank" rel="noopener">
+      <img src="concepts/concept_3_berlin_fernsehturm.jpg" alt="Upside-Down Berlin Fernsehturm 3D Concept" />
+    </a>
+    <div class="meta">Printability: Pure symmetric parametric geometry; clean tolerances and easy snap-fit calibration.</div>
+  </section>
+</body>
+</html>
