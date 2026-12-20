@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Studio — Berlin Altbau Cable Canopy Showroom</title>
+  <style>
+    :root {
+      --bg: #f3f1ec;
+      --panel: rgba(255, 255, 255, 0.92);
+      --text: #1e1d1a;
+      --muted: #5c5952;
+      --border: #dfdcd4;
+      --accent: #24221e;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+    }
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    /* Interactive HUD */
+    .hud-top {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .panel {
+      background: var(--panel);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+      pointer-events: auto;
+    }
+    .title-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .back-link {
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: #eae7df;
+    }
+    .back-link:hover { background: #ddd9ce; }
+    .title-text h1 {
+      margin: 0;
+      font-size: 1rem;
+      letter-spacing: -0.01em;
+    }
+    .title-text p {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .model-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { background: #f2efe8; }
+    .btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .hud-bottom {
+      position: absolute;
+      bottom: 16px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    input[type="range"] {
+      width: 110px;
+      accent-color: var(--accent);
+    }
+    .hint {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    /* Sheet mode overlay (for 16:9 side-by-side studio export) */
+    body.sheet-mode .hud-top,
+    body.sheet-mode .hud-bottom { display: none; }
+    #sheet-overlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+    }
+    body.sheet-mode #sheet-overlay { display: block; }
+    .sheet-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      background: rgba(160, 154, 144, 0.35);
+    }
+    .sheet-header-left, .sheet-header-right {
+      position: absolute;
+      top: 26px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #5b574f;
+    }
+    .sheet-header-left { left: 32px; }
+    .sheet-header-right { left: calc(50% + 32px); }
+    .sheet-title-banner {
+      position: absolute;
+      bottom: 24px;
+      left: 32px;
+      background: rgba(255,255,255,0.88);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(180,174,164,0.45);
+      border-radius: 10px;
+      padding: 12px 18px;
+    }
+    .sheet-title-banner h2 {
+      margin: 0 0 3px;
+      font-size: 19px;
+      letter-spacing: -0.015em;
+      color: #1c1b18;
+    }
+    .sheet-title-banner p {
+      margin: 0;
+      font-size: 12.5px;
+      color: #55514a;
+    }
+    .sheet-specs-card {
+      position: absolute;
+      bottom: 24px;
+      right: 32px;
+      background: rgba(255,255,255,0.9);
+      border: 1px solid rgba(180,174,164,0.45);
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 12.5px;
+      color: #36332e;
+      line-height: 1.55;
+      text-align: right;
+    }
+    .sheet-specs-card strong { color: #161512; }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <div class="hud-top">
+      <div class="panel title-bar">
+        <a class="back-link" href="index.html">&larr; Gallery</a>
+        <div class="title-text">
+          <h1 id="active-title">3D Canopy Studio</h1>
+          <p id="active-subtitle">Drag to orbit · Scroll to zoom · Open clamshell to inspect interior</p>
+        </div>
+      </div>
+      <div class="panel model-tabs" id="model-tabs"></div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="panel controls-row">
+        <button class="btn" id="btn-toggle-open">Open Clamshell</button>
+        <div class="slider-wrap">
+          <span>Open</span>
+          <input type="range" id="open-slider" min="0" max="100" value="0" />
+        </div>
+        <button class="btn active" id="btn-view-renee">With Renée Lamp + Stucco</button>
+        <button class="btn" id="btn-view-closeup">Canopy Close-Up</button>
+        <button class="btn" id="btn-view-cad">Open CAD View</button>
+      </div>
+      <div class="panel hint">Units in cm · 3 mm printable PLA walls · Hinged snap-fit</div>
+    </div>
+
+    <div id="sheet-overlay">
+      <div class="sheet-divider"></div>
+      <div class="sheet-header-left" id="sheet-left-label">01 | IN-SITU WITH ALTBAU STUCCO &amp; RENÉE 40 CM CLOUD</div>
+      <div class="sheet-header-right">02 | HINGED CLAMSHELL CAD VIEW (OPEN INTERIOR)</div>
+      <div class="sheet-title-banner">
+        <h2 id="sheet-title">Design Title</h2>
+        <p id="sheet-subtitle">Design subtitle</p>
+      </div>
+      <div class="sheet-specs-card" id="sheet-specs"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const MODELS = {
+      kingkong_tall: {
+        name: 'King Kong Tall v3',
+        title: 'King Kong Art Deco Tower v3 — Tall & Spacious',
+        subtitle: '33 cm tall · ~13 cm wide · ~11 cm clear internal cavity · Hinged clamshell + snap-fit',
+        leftLabel: '01 | IN-SITU ON BERLIN ALTBAU STUCCO CEILING',
+        height: 33.0,
+        outerWidth: '~13 cm',
+        innerWidth: '~11 cm',
+        showReneeInSheet: false,
+        specsHtml: '<strong>Height:</strong> 33 cm &nbsp;|&nbsp; <strong>Outer:</strong> ~13 cm<br/><strong>Clear Cavity:</strong> ~11 cm &nbsp;|&nbsp; <strong>Wall:</strong> 3 mm<br/>Hinged back seam + snap-fit click latches'
+      },
+      halo_monolith: {
+        name: 'Halo Monolith',
+        title: 'Renée Match 1 — Halo Shadow-Reveal Monolith',
+        subtitle: 'Ultra-clean modern cylinder with recessed architectural shadow grooves · Calm contrast for Renée cloud',
+        leftLabel: '01 | IN-SITU WITH ALTBAU STUCCO & RENÉE 40 CM CLOUD',
+        height: 30.0,
+        outerWidth: 'Ø 12.0 cm',
+        innerWidth: 'Ø 11.2 cm',
+        showReneeInSheet: true,
+        specsHtml: '<strong>Height:</strong> 30 cm &nbsp;|&nbsp; <strong>Diameter:</strong> 12.0 cm<br/><strong>Clear Cavity:</strong> 11.2 cm &nbsp;|&nbsp; <strong>Wall:</strong> 3 mm<br/>Recessed shadow-reveal grooves · Support-free'
+      },
+      strata_cloud: {
+        name: 'Strata Cloud-Echo',
+        title: 'Renée Match 2 — Strata Cloud-Echo Vessel',
+        subtitle: 'Undulating horizontal sculptural strata echoing the ruffled Tyvek waves of the Renée cloud lamp',
+        leftLabel: '01 | IN-SITU WITH ALTBAU STUCCO & RENÉE 40 CM CLOUD',
+        height: 30.0,
+        outerWidth: 'Ø 12.8 cm',
+        innerWidth: 'Ø 11.2 cm',
+        showReneeInSheet: true,
+        specsHtml: '<strong>Height:</strong> 30 cm &nbsp;|&nbsp; <strong>Max Ø:</strong> 12.8 cm<br/><strong>Clear Cavity:</strong> 11.2 cm &nbsp;|&nbsp; <strong>Wall:</strong> 3 mm<br/>Horizontal contour wave echo · Hidden click seam'
+      },
+      raindrop_spindle: {
+        name: 'Liquid Raindrop',
+        title: 'Renée Match 3 — Liquid Raindrop Plumb-Bob',
+        subtitle: 'Poetic minimal alabaster droplet emerging from a stucco collar above the floating Renée cloud',
+        leftLabel: '01 | IN-SITU WITH ALTBAU STUCCO & RENÉE 40 CM CLOUD',
+        height: 31.0,
+        outerWidth: 'Ø 12.6 cm',
+        innerWidth: 'Ø 11.8 cm',
+        showReneeInSheet: true,
+        specsHtml: '<strong>Height:</strong> 31 cm &nbsp;|&nbsp; <strong>Max Ø:</strong> 12.6 cm<br/><strong>Clear Cavity:</strong> 11.8 cm &nbsp;|&nbsp; <strong>Wall:</strong> 3 mm<br/>Pure organic minimal droplet · Huge interior'
+      }
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const sheetModel = params.get('sheet');
+    const isSheetMode = Boolean(sheetModel && MODELS[sheetModel]);
+    let currentKey = isSheetMode ? sheetModel : (MODELS[params.get('model')] ? params.get('model') : 'halo_monolith');
+
+    if (isSheetMode) {
+      document.body.classList.add('sheet-mode');
+    }
+
+    // Shared PBR materials
+    const matPLA = new THREE.MeshStandardMaterial({
+      color: 0xf0ece2,
+      roughness: 0.72,
+      metalness: 0.02
+    });
+    const matPLAFaceted = new THREE.MeshStandardMaterial({
+      color: 0xede8dc,
+      roughness: 0.68,
+      metalness: 0.02,
+      flatShading: true
+    });
+    const matPlaster = new THREE.MeshStandardMaterial({
+      color: 0xf6f4ef,
+      roughness: 0.9,
+      metalness: 0.0
+    });
+    const matStucco = new THREE.MeshStandardMaterial({
+      color: 0xf2efe8,
+      roughness: 0.84,
+      metalness: 0.0
+    });
+    const matWall = new THREE.MeshStandardMaterial({
+      color: 0xd9d4ca,
+      roughness: 0.94,
+      metalness: 0.0
+    });
+    const matSteel = new THREE.MeshStandardMaterial({
+      color: 0xb0b6be,
+      roughness: 0.24,
+      metalness: 0.9
+    });
+    const matCableLight = new THREE.MeshStandardMaterial({
+      color: 0x6f6c66,
+      roughness: 0.82,
+      metalness: 0.06
+    });
+    const matCableDark = new THREE.MeshStandardMaterial({
+      color: 0x2a2a2c,
+      roughness: 0.85,
+      metalness: 0.05
+    });
+    const matWagoBody = new THREE.MeshStandardMaterial({
+      color: 0x9aa3ab,
+      roughness: 0.25,
+      metalness: 0.08,
+      transparent: true,
+      opacity: 0.85
+    });
+    const matWagoOrange = new THREE.MeshStandardMaterial({
+      color: 0xf26419,
+      roughness: 0.38,
+      metalness: 0.05
+    });
+    const matWireThin = new THREE.MeshStandardMaterial({
+      color: 0xc8ccd0,
+      roughness: 0.2,
+      metalness: 0.9
+    });
+
+    // Helper: create a watertight hollow half-shell mesh for any parametric radius(v, theta)
+    // v in [0, 1] maps y from 0 (ceiling) down to -H (bottom tip)
+    function buildParametricHalfShell(radiusFn, H, wallT, isRight, segU = 56, segV = 90, flat = false) {
+      const startA = isRight ? -Math.PI / 2 : Math.PI / 2;
+      const endA = isRight ? Math.PI / 2 : (3 * Math.PI) / 2;
+      // Wait: let's hinge at x = -R_hinge, z = 0 (angle = PI).
+      // Split plane is z = 0 (x from -R to +R):
+      // Front half: theta in [0, PI] (z >= 0)
+      // Back half: theta in [PI, 2*PI] (z <= 0)
+      // Actually for side-by-side book opening facing +Z camera:
+      // Hinge at x = 0, z = -R_hinge (angle = -PI/2 = 3PI/2)!
+      // Left half: theta in [PI/2, 3PI/2] (x <= 0), opens counterclockwise around hinge (0, y, -R_hinge)
+      // Right half: theta in [-PI/2, PI/2] (x >= 0), opens clockwise around hinge (0, y, -R_hinge)
+      // YES! When hinged at back (0, y, -R_hinge), both halves swing forward/outward like an open book directly toward the +Z camera!
+
+      const a0 = isRight ? -Math.PI / 2 : Math.PI / 2;
+      const a1 = isRight ? Math.PI / 2 : (3 * Math.PI) / 2;
+
+      const positions = [];
+      const indices = [];
+
+      const pushTri = (a, b, c) => {
+        indices.push(a, b, c);
+      };
+
+      const outerGrid = [];
+      const innerGrid = [];
+
+      for (let iv = 0; iv <= segV; iv++) {
+        const v = iv / segV;
+        const y = -v * H;
+        const oRow = [];
+        const iRow = [];
+        for (let iu = 0; iu <= segU; iu++) {
+          const u = iu / segU;
+          const theta = a0 + (a1 - a0) * u;
+          const rOut = Math.max(0.75, radiusFn(v, theta));
+          // Ensure clean cord pass-through notch at very top (v near 0) and bottom (v near 1)
+          const rIn = Math.max(0.42, rOut - wallT);
+          const cx = Math.cos(theta);
+          const sz = Math.sin(theta);
+
+          const idxO = positions.length / 3;
+          positions.push(rOut * cx, y, rOut * sz);
+          oRow.push(idxO);
+
+          const idxI = positions.length / 3;
+          positions.push(rIn * cx, y, rIn * sz);
+          iRow.push(idxI);
+        }
+        outerGrid.push(oRow);
+        innerGrid.push(iRow);
+      }
+
+      // Outer surface (facing outward)
+      for (let iv = 0; iv < segV; iv++) {
+        for (let iu = 0; iu < segU; iu++) {
+          const a = outerGrid[iv][iu];
+          const b = outerGrid[iv + 1][iu];
+          const c = outerGrid[iv + 1][iu + 1];
+          const d = outerGrid[iv][iu + 1];
+          pushTri(a, d, c);
+          pushTri(a, c, b);
+        }
+      }
+
+      // Inner surface (facing inward)
+      for (let iv = 0; iv < segV; iv++) {
+        for (let iu = 0; iu < segU; iu++) {
+          const a = innerGrid[iv][iu];
+          const b = innerGrid[iv + 1][iu];
+          const c = innerGrid[iv + 1][iu + 1];
+          const d = innerGrid[iv][iu + 1];
+          pushTri(a, c, d);
+          pushTri(a, b, c);
+        }
+      }
+
+      // Seam cap at iu = 0
+      for (let iv = 0; iv < segV; iv++) {
+        const o0 = outerGrid[iv][0];
+        const o1 = outerGrid[iv + 1][0];
+        const i1 = innerGrid[iv + 1][0];
+        const i0 = innerGrid[iv][0];
+        pushTri(o0, o1, i1);
+        pushTri(o0, i1, i0);
+      }
+
+      // Seam cap at iu = segU
+      for (let iv = 0; iv < segV; iv++) {
+        const o0 = outerGrid[iv][segU];
+        const o1 = outerGrid[iv + 1][segU];
+        const i1 = innerGrid[iv + 1][segU];
+        const i0 = innerGrid[iv][segU];
+        pushTri(o0, i1, o1);
+        pushTri(o0, i0, i1);
+      }
+
+      // Top rim cap (iv = 0) with top ceiling flange (leaves 2.2cm center hole for Altbau rod + wires)
+      for (let iu = 0; iu < segU; iu++) {
+        const o0 = outerGrid[0][iu];
+        const o1 = outerGrid[0][iu + 1];
+        const i1 = innerGrid[0][iu + 1];
+        const i0 = innerGrid[0][iu];
+        pushTri(o0, i0, i1);
+        pushTri(o0, i1, o1);
+      }
+
+      // Bottom rim cap (iv = segV)
+      for (let iu = 0; iu < segU; iu++) {
+        const o0 = outerGrid[segV][iu];
+        const o1 = outerGrid[segV][iu + 1];
+        const i1 = innerGrid[segV][iu + 1];
+        const i0 = innerGrid[segV][iu];
+        pushTri(o0, o1, i1);
+        pushTri(o0, i1, i0);
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+
+      const mesh = new THREE.Mesh(geo, flat ? matPLAFaceted : matPLA);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      return mesh;
+    }
+
+    // Add top ceiling lip (with semicircular 2.2cm ceiling-rod notch) + hinge knuckles + snap-fit click tabs
+    function addClamshellHardware(halfGroup, radiusFn, H, isRight, hingeZ) {
+      // Top ceiling flange ring with 1.8 cm inner pass-through cutout
+      const rTop = radiusFn(0.0, isRight ? 0 : Math.PI);
+      const flangeGeo = new THREE.RingGeometry(1.5, Math.max(1.8, rTop - 0.1), 36, 1, isRight ? -Math.PI / 2 : Math.PI / 2, Math.PI);
+      flangeGeo.rotateX(Math.PI / 2);
+      const flange = new THREE.Mesh(flangeGeo, matPLA);
+      flange.position.y = -0.15;
+      flange.material = new THREE.MeshStandardMaterial({ color: 0xf0ece2, roughness: 0.72, side: THREE.DoubleSide });
+      halfGroup.add(flange);
+
+      // Hinge knuckles along back seam (x = 0, z = hingeZ)
+      const knuckleYs = [0.22, 0.44, 0.66].map(f => -f * H);
+      knuckleYs.forEach((ky, idx) => {
+        const yOff = isRight ? 0.55 : -0.55;
+        const kGeo = new THREE.CylinderGeometry(0.42, 0.42, 1.0, 16);
+        const kMesh = new THREE.Mesh(kGeo, matPLA);
+        kMesh.position.set(0, ky + yOff, hingeZ);
+        kMesh.castShadow = true;
+        halfGroup.add(kMesh);
+      });
+
+      // Cantilevered snap-fit click latches along front seam (x = 0, z = +rFront)
+      const latchFs = [0.22, 0.55, 0.80];
+      latchFs.forEach(f => {
+        const ly = -f * H;
+        const rFront = radiusFn(f, Math.PI / 2);
+        if (rFront < 1.8) return;
+        const zPos = rFront - 0.55;
+        if (!isRight) {
+          // Male cantilever snap hook protruding across x = 0
+          const tab = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.35, 0.35), matPLA);
+          tab.position.set(0.28, ly, zPos);
+          halfGroup.add(tab);
+          const barb = new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.1, 0.55), matPLA);
+          barb.position.set(0.62, ly, zPos - 0.12);
+          halfGroup.add(barb);
+        } else {
+          // Female catch pocket inside right wall
+          const catchTop = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.3, 0.65), matPLA);
+          catchTop.position.set(0.45, ly + 0.8, zPos - 0.08);
+          halfGroup.add(catchTop);
+          const catchBot = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.3, 0.65), matPLA);
+          catchBot.position.set(0.45, ly - 0.8, zPos - 0.08);
+          halfGroup.add(catchBot);
+        }
+      });
+    }
+
+    // Build stylized low-poly faceted King Kong clinging to the side of the Art Deco tower
+    function buildLowPolyKingKong() {
+      const kong = new THREE.Group();
+
+      const addPart = (geo, pos, rot = [0,0,0], scale = [1,1,1]) => {
+        const m = new THREE.Mesh(geo, matPLAFaceted);
+        m.position.set(...pos);
+        m.rotation.set(...rot);
+        m.scale.set(...scale);
+        m.castShadow = true;
+        m.receiveShadow = true;
+        kong.add(m);
+        return m;
+      };
+
+      // Muscular faceted torso & broad gorilla back
+      addPart(new THREE.IcosahedronGeometry(3.2, 1), [2.5, 0.2, 0.6], [0.2, 0.3, -0.35], [1.0, 1.35, 0.92]);
+      // Broad shoulders / upper chest
+      addPart(new THREE.IcosahedronGeometry(2.6, 1), [2.1, 2.7, 0.9], [0.1, 0.2, -0.2], [1.15, 0.95, 1.1]);
+      // Hips / pelvis
+      addPart(new THREE.DodecahedronGeometry(2.3, 0), [2.9, -2.5, 0.4], [0, 0.2, -0.2], [1.0, 0.9, 0.95]);
+
+      // Iconic low-poly gorilla head (angled outward & roaring)
+      const head = new THREE.Group();
+      head.position.set(2.8, 5.1, 1.8);
+      head.rotation.set(0.12, 0.45, -0.15);
+      const skull = new THREE.Mesh(new THREE.IcosahedronGeometry(1.75, 1), matPLAFaceted);
+      skull.scale.set(0.95, 1.12, 1.05);
+      skull.castShadow = true;
+      head.add(skull);
+      // Heavy brow ridge
+      const brow = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.65, 1.1), matPLAFaceted);
+      brow.position.set(0, 0.35, 1.15);
+      head.add(brow);
+      // Snout / upper jaw
+      const snout = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 1.15, 1.25, 6), matPLAFaceted);
+      snout.rotation.x = Math.PI / 2;
+      snout.position.set(0, -0.2, 1.35);
+      head.add(snout);
+      // Open roaring lower jaw
+      const jaw = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.65, 1.35), matPLAFaceted);
+      jaw.position.set(0, -1.05, 1.25);
+      jaw.rotation.x = 0.25;
+      head.add(jaw);
+      kong.add(head);
+
+      // Front/left gripping arm wrapping onto the Art Deco tower face
+      addPart(new THREE.CylinderGeometry(0.95, 1.15, 4.2, 7), [0.3, 2.4, 2.7], [0.5, 0.2, 1.15]);
+      addPart(new THREE.CylinderGeometry(0.85, 1.0, 3.8, 7), [-1.6, 2.1, 3.5], [0.2, 0.4, 1.48]);
+      // Gripping fist on facade
+      addPart(new THREE.DodecahedronGeometry(1.15, 0), [-3.2, 2.0, 3.8], [0, 0.3, 0], [1.2, 0.85, 0.85]);
+
+      // Upper/right arm reaching high up onto the tower setback
+      addPart(new THREE.CylinderGeometry(0.95, 1.15, 4.4, 7), [1.3, 4.6, -1.3], [-0.45, 0.2, 0.58]);
+      addPart(new THREE.CylinderGeometry(0.85, 0.98, 4.0, 7), [-0.2, 6.4, -2.1], [-0.2, 0.3, 0.88]);
+      addPart(new THREE.DodecahedronGeometry(1.05, 0), [-1.7, 7.2, -2.0], [0, 0, 0]);
+
+      // Powerful bent legs gripping lower tower setbacks
+      // Front leg
+      addPart(new THREE.CylinderGeometry(1.1, 1.35, 3.8, 7), [2.1, -4.3, 2.0], [0.65, 0.2, 0.62]);
+      addPart(new THREE.CylinderGeometry(0.9, 1.1, 3.4, 7), [0.3, -6.1, 2.7], [0.25, 0.1, 0.92]);
+      addPart(new THREE.DodecahedronGeometry(1.05, 0), [-1.1, -6.6, 2.9], [0, 0, 0], [1.25, 0.75, 0.9]);
+      // Back leg
+      addPart(new THREE.CylinderGeometry(1.05, 1.3, 3.6, 7), [2.2, -4.4, -1.0], [-0.45, 0.1, 0.55]);
+      addPart(new THREE.CylinderGeometry(0.88, 1.05, 3.2, 7), [0.6, -6.2, -1.6], [-0.2, 0.1, 0.85]);
+      addPart(new THREE.DodecahedronGeometry(1.0, 0), [-0.7, -6.8, -1.7], [0, 0, 0], [1.2, 0.75, 0.9]);
+
+      return kong;
+    }
+
+    // Build internal ceiling hook + coiled excess cable + 2 WAGO 221 connectors
+    function buildInternalHardware(H, darkCable = false) {
+      const grp = new THREE.Group();
+      const cableMat = darkCable ? matCableDark : matCableLight;
+
+      // Altbau ceiling mounting plate + threaded steel rod + hook
+      const plate = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.3, 0.35, 20), matSteel);
+      plate.position.y = -0.35;
+      grp.add(plate);
+
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 8.2, 14), matSteel);
+      rod.position.y = -4.5;
+      grp.add(rod);
+
+      const nut = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 0.45, 6), matSteel);
+      nut.position.y = -1.1;
+      grp.add(nut);
+
+      const hookGeo = new THREE.TorusGeometry(1.05, 0.24, 12, 24, Math.PI * 1.45);
+      const hook = new THREE.Mesh(hookGeo, matSteel);
+      hook.position.set(0.35, -9.4, 0);
+      hook.rotation.z = Math.PI * 0.78;
+      grp.add(hook);
+
+      // Multi-loop coiled excess lamp cable inside the cavity
+      const coilPts = [];
+      const coilCenterY = -H * 0.52;
+      const coilRx = 2.9;
+      const coilRy = 4.9;
+      const turns = 3.25;
+      const steps = 160;
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const ang = t * Math.PI * 2 * turns;
+        const x = Math.cos(ang) * (coilRx + (t - 0.5) * 0.55);
+        const y = coilCenterY + Math.sin(ang) * (coilRy + (t - 0.5) * 0.45);
+        const z = (t - 0.5) * 1.4 - 0.6;
+        coilPts.push(new THREE.Vector3(x, y, z));
+      }
+      const coilCurve = new THREE.CatmullRomCurve3(coilPts);
+      const coilMesh = new THREE.Mesh(new THREE.TubeGeometry(coilCurve, 180, 0.34, 10, false), cableMat);
+      coilMesh.castShadow = true;
+      grp.add(coilMesh);
+
+      // Straight drop cord continuously from coil down out the bottom aperture
+      const dropCord = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, H * 0.65 + 14, 12), cableMat);
+      dropCord.position.set(0, -H * 0.82 - 4.0, -0.35);
+      grp.add(dropCord);
+
+      // Upper ceiling feed wire going down to WAGO
+      const feedWire = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 12, 10), cableMat);
+      feedWire.position.set(-1.3, -6.5, -0.5);
+      grp.add(feedWire);
+
+      // Two iconic WAGO 221 lever connectors
+      const makeWago = (pos, rot) => {
+        const w = new THREE.Group();
+        const body = new THREE.Mesh(new THREE.BoxGeometry(1.85, 1.35, 0.85), matWagoBody);
+        w.add(body);
+        for (let i = -1; i <= 1; i++) {
+          const lever = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.85, 0.35), matWagoOrange);
+          lever.position.set(i * 0.55, 0.15, 0.42);
+          w.add(lever);
+        }
+        w.position.set(...pos);
+        w.rotation.set(...rot);
+        return w;
+      };
+      grp.add(makeWago([1.8, -H * 0.56, 0.5], [0.1, -0.35, 0.28]));
+      grp.add(makeWago([1.3, -H * 0.44, 0.65], [-0.1, -0.25, -0.22]));
+
+      return grp;
+    }
+
+    // Build ornate Berlin Altbau plaster ceiling + Stuckrosette
+    function buildAltbauCeiling() {
+      const grp = new THREE.Group();
+
+      // Main white plaster ceiling slab
+      const ceil = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), matPlaster);
+      ceil.rotation.x = Math.PI / 2;
+      ceil.position.y = 0.02;
+      ceil.receiveShadow = true;
+      grp.add(ceil);
+
+      // Back wall + Altbau crown stucco molding (set far enough back for clean soft room depth)
+      const wall = new THREE.Mesh(new THREE.PlaneGeometry(300, 200), matWall);
+      wall.position.set(0, -100, -82);
+      wall.receiveShadow = false;
+      grp.add(wall);
+
+      const crown1 = new THREE.Mesh(new THREE.BoxGeometry(300, 4.5, 4.2), matStucco);
+      crown1.position.set(0, -2.25, -80.2);
+      grp.add(crown1);
+
+      const crown2 = new THREE.Mesh(new THREE.BoxGeometry(300, 2.2, 6.2), matStucco);
+      crown2.position.set(0, -1.1, -79.2);
+      grp.add(crown2);
+
+      // Circular Altbau Stuckrosette (Ø 42 cm)
+      const rosette = new THREE.Group();
+      const rings = [
+        { r: 21.0, tube: 0.75, y: -0.35 },
+        { r: 19.2, tube: 0.42, y: -0.55 },
+        { r: 12.2, tube: 0.52, y: -0.45 },
+        { r: 8.6, tube: 0.38, y: -0.35 }
+      ];
+      rings.forEach(rn => {
+        const m = new THREE.Mesh(new THREE.TorusGeometry(rn.r, rn.tube, 14, 72), matStucco);
+        m.rotation.x = Math.PI / 2;
+        m.position.y = rn.y;
+        m.receiveShadow = true;
+        rosette.add(m);
+      });
+
+      // Radial sculpted acanthus stucco leaves around the rosette
+      const petals = 24;
+      for (let i = 0; i < petals; i++) {
+        const ang = (i / petals) * Math.PI * 2;
+        const leaf = new THREE.Mesh(new THREE.SphereGeometry(1.45, 10, 8), matStucco);
+        leaf.scale.set(0.75, 0.28, 2.6);
+        leaf.position.set(Math.cos(ang) * 15.6, -0.32, Math.sin(ang) * 15.6);
+        leaf.rotation.y = -ang + Math.PI / 2;
+        leaf.receiveShadow = true;
+        rosette.add(leaf);
+
+        // Inner bead pearls
+        const bead = new THREE.Mesh(new THREE.SphereGeometry(0.42, 8, 8), matStucco);
+        bead.position.set(Math.cos(ang + Math.PI / petals) * 10.4, -0.35, Math.sin(ang + Math.PI / petals) * 10.4);
+        rosette.add(bead);
+      }
+
+      grp.add(rosette);
+      return grp;
+    }
+
+    // Build realistic glowing Renée 40cm ruffled Tyvek cloud pendant light hanging below the canopy
+    function buildReneeCloudLamp(canopyHeight) {
+      const grp = new THREE.Group();
+      const lampTopY = -canopyHeight - 16.5;
+
+      // Central power cord + 3 fine aircraft steel suspension wires from canopy bottom tip to cloud
+      const cord = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.24, 0.24, 19.0, 10),
+        matCableLight
+      );
+      cord.position.set(0, -canopyHeight - 9.0, 0);
+      grp.add(cord);
+
+      for (let i = 0; i < 3; i++) {
+        const ang = (i / 3) * Math.PI * 2 + 0.4;
+        const p0 = new THREE.Vector3(Math.cos(ang) * 0.55, -canopyHeight + 0.4, Math.sin(ang) * 0.55);
+        const p1 = new THREE.Vector3(Math.cos(ang) * 8.5, lampTopY - 2.0, Math.sin(ang) * 8.5);
+        const wireCurve = new THREE.LineCurve3(p0, p1);
+        const wire = new THREE.Mesh(new THREE.TubeGeometry(wireCurve, 4, 0.06, 6, false), matWireThin);
+        grp.add(wire);
+      }
+
+      // Glowing ruffled horizontal cloud strata (40 cm diameter, ~17 cm tall)
+      const cloudMat = new THREE.MeshStandardMaterial({
+        color: 0xf6efe2,
+        emissive: 0xffcf8c,
+        emissiveIntensity: 0.62,
+        roughness: 0.48,
+        metalness: 0.08,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.92
+      });
+
+      const layers = 7;
+      for (let L = 0; L < layers; L++) {
+        const f = L / (layers - 1); // 0 top to 1 bottom
+        const baseR = 14.5 + Math.sin(f * Math.PI) * 5.8; // peaks around 20 cm radius = 40 cm diameter
+        const layerY = lampTopY - 2.0 - f * 13.5;
+
+        const segTheta = 96;
+        const segR = 10;
+        const pos = [];
+        const idx = [];
+        for (let ir = 0; ir <= segR; ir++) {
+          const rf = ir / segR;
+          for (let it = 0; it <= segTheta; it++) {
+            const th = (it / segTheta) * Math.PI * 2;
+            const wave1 = Math.sin(th * 5 + L * 1.15) * 1.65;
+            const wave2 = Math.cos(th * 9 - L * 0.8) * 0.72;
+            const r = (0.35 + 0.65 * rf) * (baseR + (wave1 + wave2) * rf);
+            const yRuffle = Math.sin(th * 6 + L * 1.4) * 1.45 * rf + Math.cos(th * 11 + L) * 0.45 * rf * rf - (1 - rf) * 1.2;
+            pos.push(Math.cos(th) * r, layerY + yRuffle, Math.sin(th) * r);
+          }
+        }
+        for (let ir = 0; ir < segR; ir++) {
+          for (let it = 0; it < segTheta; it++) {
+            const a = ir * (segTheta + 1) + it;
+            const b = (ir + 1) * (segTheta + 1) + it;
+            const c = b + 1;
+            const d = a + 1;
+            idx.push(a, b, c, a, c, d);
+          }
+        }
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+        g.setIndex(idx);
+        g.computeVertexNormals();
+        const m = new THREE.Mesh(g, cloudMat);
+        m.castShadow = true;
+        grp.add(m);
+      }
+
+      // Soft warm inner glow core + point light
+      const core = new THREE.Mesh(
+        new THREE.SphereGeometry(7.5, 20, 14),
+        new THREE.MeshBasicMaterial({ color: 0xfff0d4, transparent: true, opacity: 0.78 })
+      );
+      core.scale.set(1.2, 0.72, 1.2);
+      core.position.set(0, lampTopY - 8.5, 0);
+      grp.add(core);
+
+      const warmLight = new THREE.PointLight(0xffdfb0, 95, 110, 1.7);
+      warmLight.position.set(0, lampTopY - 8.0, 0);
+      grp.add(warmLight);
+
+      return grp;
+    }
+
+    // Build a complete canopy assembly with animated left/right hinged clamshell halves
+    function buildCanopyAssembly(key) {
+      const root = new THREE.Group();
+      const leftPivot = new THREE.Group();
+      const rightPivot = new THREE.Group();
+
+      const H = MODELS[key].height;
+      const wallT = 0.34;
+      let radiusFn;
+      let segU = 60, segV = 96, flat = false;
+
+      if (key === 'kingkong_tall') {
+        // Tall 33cm stepped Art Deco skyscraper profile (square-octagonal with vertical fluted ribs!)
+        flat = true;
+        segU = 40;
+        segV = 110;
+        radiusFn = (v, theta) => {
+          // Octagonal-square Art Deco cross section with subtle vertical pilasters
+          const oct = 1 / Math.max(Math.abs(Math.cos(theta)), Math.abs(Math.sin(theta)), (Math.abs(Math.cos(theta)) + Math.abs(Math.sin(theta))) * 0.78);
+          const rib = 1.0 + 0.045 * Math.cos(16 * theta);
+          let baseR;
+          if (v < 0.05) baseR = 6.5;          // Ceiling crown cornice
+          else if (v < 0.08) baseR = 6.0;     // Shadow inset
+          else if (v < 0.56) baseR = 5.95;    // Tall main Art Deco tower shaft (spacious!)
+          else if (v < 0.68) baseR = 5.0;     // Setback tier 1
+          else if (v < 0.77) baseR = 3.9;     // Setback tier 2
+          else if (v < 0.84) baseR = 2.7;     // Setback tier 3
+          else if (v < 0.90) baseR = 1.75;    // Spire collar
+          else {
+            const t = (v - 0.90) / 0.10;
+            baseR = 1.55 * (1 - t) + 0.78 * t; // Elongated tapered needle spire
+          }
+          return baseR * (0.86 + 0.14 * Math.min(oct, 1.25)) * (v < 0.84 ? rib : 1.0);
+        };
+      } else if (key === 'halo_monolith') {
+        // Ultra-clean modern architectural cylinder with recessed horizontal shadow-reveal grooves
+        segU = 64;
+        segV = 110;
+        radiusFn = (v) => {
+          if (v < 0.04) return 5.3; // Recessed shadow gap right at Altbau stucco ceiling
+          if (v < 0.055) return 5.3 + ((v - 0.04) / 0.015) * 0.7;
+          if (v < 0.28) return 6.0; // Upper crisp architectural drum (12 cm Ø)
+          if (v < 0.305) return 5.45; // Shadow-reveal groove 1
+          if (v < 0.66) return 6.0; // Main cylinder body
+          if (v < 0.685) return 5.45; // Shadow-reveal groove 2
+          if (v < 0.79) return 6.0; // Lower crisp architectural drum
+          // Clean smooth inverted architectural frustum taper to slender nozzle
+          const t = (v - 0.79) / 0.21;
+          const ease = t * t * (3 - 2 * t);
+          return 6.0 * (1 - ease) + 0.92 * ease;
+        };
+      } else if (key === 'strata_cloud') {
+        // Undulating horizontal organic contour strata echoing Renée cloud waves
+        segU = 72;
+        segV = 120;
+        radiusFn = (v, theta) => {
+          // Graceful tapered amphora envelope
+          let env;
+          if (v < 0.06) env = 4.9 + (v / 0.06) * 0.75;
+          else if (v < 0.74) env = 5.65 + Math.sin(((v - 0.06) / 0.68) * Math.PI) * 0.62;
+          else {
+            const t = (v - 0.74) / 0.26;
+            const ease = t * t * (3 - 2 * t);
+            env = 5.65 * (1 - ease) + 0.95 * ease;
+          }
+          // Gentle horizontal sculptural wave strata (fades out at top & bottom rims for clean flush seating)
+          const mask = Math.sin(Math.min(1, Math.max(0, (v - 0.03) / 0.88)) * Math.PI);
+          const wavePhase = v * 12.0 * Math.PI * 2 + 0.65 * Math.sin(2 * theta) + 0.28 * Math.cos(3 * theta);
+          const ripple = 0.42 * Math.sin(wavePhase) * Math.pow(mask, 0.65);
+          return env + ripple;
+        };
+      } else {
+        // raindrop_spindle: Liquid Raindrop Plumb-Bob (31 cm tall, 12.6 cm widest diameter)
+        segU = 68;
+        segV = 110;
+        radiusFn = (v) => {
+          if (v < 0.035) return 4.4; // Minimal ceiling stucco collar
+          if (v < 0.06) return 4.1;  // Crisp shadow reveal neck
+          // Smooth organic liquid teardrop profile swelling around v = 0.56
+          const s = (v - 0.06) / 0.94;
+          const belly = Math.pow(Math.sin(Math.pow(s, 0.82) * Math.PI), 0.78);
+          const neck = 4.1 * Math.pow(1 - s, 2.2);
+          return Math.max(0.82, neck + belly * 6.32 * (0.68 + 0.32 * Math.sin(s * Math.PI)));
+        };
+      }
+
+      const hingeZ = -radiusFn(0.45, -Math.PI / 2) - 0.12;
+      leftPivot.position.set(0, 0, hingeZ);
+      rightPivot.position.set(0, 0, hingeZ);
+
+      const leftInner = new THREE.Group();
+      leftInner.position.set(0, 0, -hingeZ);
+      leftInner.add(buildParametricHalfShell(radiusFn, H, wallT, false, segU, segV, flat));
+      addClamshellHardware(leftInner, radiusFn, H, false, hingeZ);
+      leftPivot.add(leftInner);
+
+      const rightInner = new THREE.Group();
+      rightInner.position.set(0, 0, -hingeZ);
+      rightInner.add(buildParametricHalfShell(radiusFn, H, wallT, true, segU, segV, flat));
+      addClamshellHardware(rightInner, radiusFn, H, true, hingeZ);
+
+      if (key === 'kingkong_tall') {
+        const kong = buildLowPolyKingKong();
+        kong.position.set(5.4, -14.8, 0.4);
+        kong.scale.setScalar(1.06);
+        rightInner.add(kong);
+      }
+      rightPivot.add(rightInner);
+
+      root.add(leftPivot);
+      root.add(rightPivot);
+
+      const hw = buildInternalHardware(H, key === 'kingkong_tall');
+      root.add(hw);
+
+      const setOpen = (frac) => {
+        // Swing open like a book toward +Z camera
+        const maxAng = Math.PI * 0.42;
+        leftPivot.rotation.y = -frac * maxAng;
+        rightPivot.rotation.y = frac * maxAng;
+      };
+
+      return { root, setOpen, hw };
+    }
+
+    // Scene setup
+    function createStudioScene() {
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0xf3f1ec);
+
+      const hemi = new THREE.HemisphereLight(0xfffdf8, 0xb8b0a2, 0.95);
+      scene.add(hemi);
+
+      const keyLight = new THREE.DirectionalLight(0xfff8ec, 2.05);
+      keyLight.position.set(42, 10, 52);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.set(2048, 2048);
+      keyLight.shadow.camera.left = -45;
+      keyLight.shadow.camera.right = 45;
+      keyLight.shadow.camera.top = 20;
+      keyLight.shadow.camera.bottom = -90;
+      keyLight.shadow.bias = -0.0004;
+      keyLight.shadow.radius = 4;
+      scene.add(keyLight);
+
+      const fillLight = new THREE.DirectionalLight(0xdce5f2, 0.65);
+      fillLight.position.set(-44, -12, 34);
+      scene.add(fillLight);
+
+      const rimLight = new THREE.DirectionalLight(0xffffff, 0.55);
+      rimLight.position.set(0, -25, -45);
+      scene.add(rimLight);
+
+      return scene;
+    }
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.0;
+    document.getElementById('app').appendChild(renderer.domElement);
+
+    if (isSheetMode) {
+      // Render crisp 16:9 side-by-side presentation sheet (two viewports on one canvas!)
+      const m = MODELS[currentKey];
+      document.getElementById('sheet-left-label').textContent = m.leftLabel;
+      document.getElementById('sheet-title').textContent = m.title;
+      document.getElementById('sheet-subtitle').textContent = m.subtitle;
+      document.getElementById('sheet-specs').innerHTML = m.specsHtml;
+
+      // Left scene: In-situ with Altbau stucco rosette (+ glowing Renée cloud for matched designs)
+      const sceneLeft = createStudioScene();
+      sceneLeft.add(buildAltbauCeiling());
+      const canopyLeft = buildCanopyAssembly(currentKey);
+      canopyLeft.setOpen(0);
+      sceneLeft.add(canopyLeft.root);
+      if (m.showReneeInSheet) {
+        sceneLeft.add(buildReneeCloudLamp(m.height));
+      }
+
+      // Right scene: Clean studio open-clamshell CAD view
+      const sceneRight = createStudioScene();
+      sceneRight.background = new THREE.Color(0xf6f5f1);
+      const canopyRight = buildCanopyAssembly(currentKey);
+      canopyRight.setOpen(0.92);
+      sceneRight.add(canopyRight.root);
+
+      const halfW = window.innerWidth / 2;
+      const fullH = window.innerHeight;
+
+      const camLeft = new THREE.PerspectiveCamera(34, halfW / fullH, 0.5, 400);
+      if (m.showReneeInSheet) {
+        camLeft.position.set(20, -37, 118);
+        camLeft.lookAt(0, -32, 0);
+      } else {
+        camLeft.position.set(16, -20, 74);
+        camLeft.lookAt(1.5, -16, 0);
+      }
+
+      const camRight = new THREE.PerspectiveCamera(33, halfW / fullH, 0.5, 400);
+      camRight.position.set(-9, -m.height * 0.46, 72);
+      camRight.lookAt(0, -m.height * 0.48, 0);
+
+      renderer.setScissorTest(true);
+      renderer.setViewport(0, 0, halfW, fullH);
+      renderer.setScissor(0, 0, halfW, fullH);
+      renderer.render(sceneLeft, camLeft);
+
+      renderer.setViewport(halfW, 0, halfW, fullH);
+      renderer.setScissor(halfW, 0, halfW, fullH);
+      renderer.render(sceneRight, camRight);
+
+      window.__SHEET_READY = true;
+    } else {
+      // Interactive 3D Showroom
+      const scene = createStudioScene();
+      const ceiling = buildAltbauCeiling();
+      scene.add(ceiling);
+
+      const camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.5, 500);
+      const controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.06;
+
+      let activeCanopy = null;
+      let activeRenee = null;
+      let targetOpen = 0;
+      let currentOpen = 0;
+      let showRenee = true;
+
+      const setCameraPreset = (preset) => {
+        const H = MODELS[currentKey].height;
+        document.querySelectorAll('#btn-view-renee, #btn-view-closeup, #btn-view-cad').forEach(b => b.classList.remove('active'));
+        if (preset === 'renee') {
+          showRenee = true;
+          ceiling.visible = true;
+          if (activeRenee) activeRenee.visible = true;
+          targetOpen = 0;
+          document.getElementById('open-slider').value = 0;
+          camera.position.set(22, -34, 96);
+          controls.target.set(0, -30, 0);
+          document.getElementById('btn-view-renee').classList.add('active');
+        } else if (preset === 'closeup') {
+          showRenee = false;
+          ceiling.visible = true;
+          if (activeRenee) activeRenee.visible = false;
+          targetOpen = 0;
+          document.getElementById('open-slider').value = 0;
+          camera.position.set(16, -16, 56);
+          controls.target.set(0, -H * 0.48, 0);
+          document.getElementById('btn-view-closeup').classList.add('active');
+        } else {
+          showRenee = false;
+          ceiling.visible = false;
+          if (activeRenee) activeRenee.visible = false;
+          targetOpen = 0.92;
+          document.getElementById('open-slider').value = 92;
+          camera.position.set(0, -H * 0.48, 62);
+          controls.target.set(0, -H * 0.48, 0);
+          document.getElementById('btn-view-cad').classList.add('active');
+        }
+        controls.update();
+      };
+
+      const loadModel = (key) => {
+        currentKey = key;
+        if (activeCanopy) scene.remove(activeCanopy.root);
+        if (activeRenee) scene.remove(activeRenee);
+
+        activeCanopy = buildCanopyAssembly(key);
+        scene.add(activeCanopy.root);
+
+        activeRenee = buildReneeCloudLamp(MODELS[key].height);
+        activeRenee.visible = showRenee;
+        scene.add(activeRenee);
+
+        document.getElementById('active-title').textContent = MODELS[key].title;
+        document.getElementById('active-subtitle').textContent = MODELS[key].subtitle;
+        document.querySelectorAll('.model-tab-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.key === key);
+        });
+        setCameraPreset(MODELS[key].showReneeInSheet ? 'renee' : 'closeup');
+      };
+
+      // Build tabs
+      const tabsEl = document.getElementById('model-tabs');
+      Object.entries(MODELS).forEach(([key, cfg]) => {
+        const b = document.createElement('button');
+        b.className = 'btn model-tab-btn';
+        b.dataset.key = key;
+        b.textContent = cfg.name;
+        b.onclick = () => loadModel(key);
+        tabsEl.appendChild(b);
+      });
+
+      const slider = document.getElementById('open-slider');
+      slider.addEventListener('input', () => {
+        targetOpen = Number(slider.value) / 100;
+      });
+      document.getElementById('btn-toggle-open').onclick = () => {
+        targetOpen = targetOpen > 0.3 ? 0 : 0.92;
+        slider.value = Math.round(targetOpen * 100);
+      };
+      document.getElementById('btn-view-renee').onclick = () => setCameraPreset('renee');
+      document.getElementById('btn-view-closeup').onclick = () => setCameraPreset('closeup');
+      document.getElementById('btn-view-cad').onclick = () => setCameraPreset('cad');
+
+      loadModel(currentKey);
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      const animate = () => {
+        requestAnimationFrame(animate);
+        currentOpen += (targetOpen - currentOpen) * 0.12;
+        if (activeCanopy) activeCanopy.setOpen(currentOpen);
+        controls.update();
+        renderer.render(scene, camera);
+      };
+      animate();
+    }
+  </script>
+</body>
+</html>
